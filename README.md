@@ -8,8 +8,8 @@ Il braccio è un [SO-101](https://huggingface.co/docs/lerobot/en/so101) con la c
 Serve Python ≥ 3.10.
 
 ```bash
-git clone <url di questa repo>
-cd ortogonale-so101
+git clone https://github.com/noranta4/braccio-project.git
+cd braccio-project
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -70,5 +70,4 @@ Al torneo ci saranno anche task nuovi: puntate su un sistema che generalizzi.
 ## Note
 
 - Con le dita rivolte in basso il polso non permette di salire oltre circa 7 cm dal tavolo.
-- Le tavolette Kapla sono alte 7.8 mm: afferrarle è difficile e la presa a volte scivola.
 - Lo zero dei giunti e il campo visivo della camera sono da verificare sul robot reale.
