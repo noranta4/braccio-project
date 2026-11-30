@@ -88,9 +88,9 @@ class SimRobot:
         return self._task.score(self._model, self._data)
 
     def disconnect(self):
-        self._renderer.close()
         if self._viewer:
             self._viewer.close()
+        self._renderer.close()
 
     def _render(self, camera="scene"):
         self._renderer.update_scene(self._data, camera)
