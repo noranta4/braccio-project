@@ -4,6 +4,7 @@ The policy may use ONLY get_observation(), send_action() and sleep(): the same d
 (motor positions + wrist camera). Everything starting with _ is simulator internals and must not be used.
 """
 
+import threading
 import time
 from pathlib import Path
 
@@ -90,6 +91,9 @@ class SimRobot:
     def disconnect(self):
         if self._viewer:
             self._viewer.close()
+            for t in threading.enumerate():  # let the viewer thread finish, or Python may crash on exit
+                if t.daemon:
+                    t.join(timeout=5)
         self._renderer.close()
 
     def _render(self, camera="scene"):
