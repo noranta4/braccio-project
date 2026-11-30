@@ -23,6 +23,10 @@ and at the end of the year the bots compete in a tournament.
 
 This repo is the MuJoCo simulation: the SO-101 with its wrist camera, like the real one, and three example tasks.
 
+> [!WARNING]
+> The example tasks are not necessarily among the tasks teams will be evaluated on.
+> The tournament has 10 tasks: 4 will be revealed during the year, the other 6 only after the final submission.
+
 <p align="center">
   <img src="assets/demo.gif" width="480" alt="SO-101 putting cubes in a bowl">
 </p>
@@ -94,7 +98,7 @@ The scene is random: object positions depend on the `seed`. All teams are evalua
 | `kapla_tower` | Build the tallest tower you can with the planks. | height in meters |
 | `sort_blocks` | Line up the numbered blocks in increasing order from left to right (as seen by the robot). | fraction of pairs in order |
 
-Run `python demo.py kapla_tower` to see one. The tournament will also have new tasks: aim for a bot that generalizes.
+Run `python demo.py kapla_tower` to see one. Most tournament tasks will be new: aim for a bot that generalizes.
 
 ## 📁 Files
 
