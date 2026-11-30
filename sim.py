@@ -1,7 +1,7 @@
-"""SO-101 simulato in MuJoCo, con la stessa interfaccia del robot reale in LeRobot.
+"""Simulated SO-101 in MuJoCo, with the same interface as the real robot in LeRobot.
 
-La policy può usare SOLO get_observation(), send_action() e sleep(): sono gli stessi dati che avrebbe il robot vero
-(posizioni dei motori + camera al polso). Tutto ciò che inizia con _ è interno al simulatore e non va usato.
+The policy may use ONLY get_observation(), send_action() and sleep(): the same data the real robot provides
+(motor positions + wrist camera). Everything starting with _ is simulator internals and must not be used.
 """
 
 import time
@@ -18,7 +18,7 @@ HOME = {"shoulder_pan.pos": 0, "shoulder_lift.pos": -50, "elbow_flex.pos": 30,
 
 
 def build_scene(task=None, rng=None):
-    """Tavolo + SO-101 (base nell'origine, braccio verso +x) + oggetti del task."""
+    """Table + SO-101 (base at the origin, arm facing +x) + task objects."""
     spec = mujoco.MjSpec.from_file(str(ROBOT_XML))
     spec.visual.headlight.diffuse = [0.5, 0.5, 0.5]
     spec.visual.headlight.ambient = [0.3, 0.3, 0.3]
@@ -35,10 +35,10 @@ def build_scene(task=None, rng=None):
 
 
 class SimRobot:
-    """Come lerobot SOFollower con use_degrees=True: giunti in gradi, gripper 0 (chiuso) .. 100 (aperto).
+    """Like lerobot SOFollower with use_degrees=True: joints in degrees, gripper 0 (closed) .. 100 (open).
 
-    Differenza col robot reale: qui il tempo avanza solo quando chiami sleep().
-    show=True apre il viewer di MuJoCo e fa andare la simulazione in tempo reale.
+    Difference from the real robot: here time advances only when you call sleep().
+    show=True opens the MuJoCo viewer and runs the simulation in real time.
     """
 
     def __init__(self, task=None, seed=None, show=False, width=640, height=480):
@@ -48,11 +48,11 @@ class SimRobot:
         self._renderer = mujoco.Renderer(self._model, height, width)
         self._viewer = mujoco.viewer.launch_passive(self._model, self._data) if show else None
         self.send_action(HOME)
-        self._data.qpos[:6] = self._data.ctrl  # parte già in posa HOME
+        self._data.qpos[:6] = self._data.ctrl  # start in the HOME pose
         mujoco.mj_forward(self._model, self._data)
 
     def get_observation(self):
-        """{"shoulder_pan.pos": gradi, ..., "gripper.pos": 0..100, "wrist": immagine HxWx3 uint8}"""
+        """{"shoulder_pan.pos": degrees, ..., "gripper.pos": 0..100, "wrist": HxWx3 uint8 image}"""
         obs = {}
         for m in MOTORS:
             q = self._data.joint(m).qpos[0]
@@ -62,7 +62,7 @@ class SimRobot:
         return obs
 
     def send_action(self, action):
-        """Posizioni obiettivo, es. {"gripper.pos": 100}. I motori non indicati restano dove sono."""
+        """Goal positions, e.g. {"gripper.pos": 100}. Motors not listed keep their target."""
         for key, value in action.items():
             m = key.removesuffix(".pos")
             lo, hi = self._model.actuator(m).ctrlrange
@@ -71,7 +71,7 @@ class SimRobot:
         return action
 
     def sleep(self, seconds):
-        """Fa avanzare la fisica di `seconds` secondi (sul robot reale sarebbe time.sleep)."""
+        """Advance the physics by `seconds` seconds (on the real robot this is time.sleep)."""
         start = time.time()
         mujoco.mj_step(self._model, self._data, nstep=max(1, round(seconds / self._model.opt.timestep)))
         if self._viewer:
@@ -80,11 +80,11 @@ class SimRobot:
 
     @property
     def time(self):
-        """Secondi simulati dall'inizio."""
+        """Simulated seconds since the start."""
         return self._data.time
 
     def score(self):
-        """Punteggio del task, calcolato dallo stato del simulatore. Solo per la valutazione!"""
+        """Task score, computed from the simulator state. For evaluation only!"""
         return self._task.score(self._model, self._data)
 
     def disconnect(self):

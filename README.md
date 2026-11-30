@@ -1,11 +1,11 @@
 # SO-101 in MuJoCo
 
-Ambiente di simulazione per il progetto di robotica del II anno della Scuola Ortogonale.
-Il braccio è un [SO-101](https://huggingface.co/docs/lerobot/en/so101) con la camera sul polso, come quello reale.
+Simulation environment for the robotics project of the 2nd year of Scuola Ortogonale.
+The arm is an [SO-101](https://huggingface.co/docs/lerobot/en/so101) with a wrist camera, like the real one.
 
-## Installazione
+## Setup
 
-Serve Python ≥ 3.10.
+You need Python ≥ 3.10.
 
 ```bash
 git clone https://github.com/noranta4/braccio-project.git
@@ -13,61 +13,70 @@ cd braccio-project
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python test.py                     # deve stampare 4 righe "ok"
-python demo.py                     # apre il viewer e muove il braccio
+python test.py                     # should print 4 "ok" lines
+python demo.py                     # opens the viewer and moves the arm
 ```
 
-Su macOS il viewer va lanciato con `mjpython demo.py`.
+On macOS, launch the viewer with `mjpython demo.py`.
 
-## L'API
+## The API
 
-È la stessa del SO-101 reale in [LeRobot](https://github.com/huggingface/lerobot)
-(`SOFollower` con `use_degrees=True`), così il codice si porta sul robot vero.
+It is the same as the real SO-101 in [LeRobot](https://github.com/huggingface/lerobot)
+(`SOFollower` with `use_degrees=True`), so your code carries over to the real robot.
 
 ```python
 from sim import SimRobot
 from tasks import CubesInBowl
 
 task = CubesInBowl()
-robot = SimRobot(task, seed=0, show=True)    # show=True apre il viewer
+robot = SimRobot(task, seed=0, show=True)    # show=True opens the viewer
 print(task.instruction)
 
 obs = robot.get_observation()
 # {"shoulder_pan.pos": 0.0, "shoulder_lift.pos": -50.0, "elbow_flex.pos": 30.0,
 #  "wrist_flex.pos": 90.0, "wrist_roll.pos": 0.0, "gripper.pos": 0.0,
-#  "wrist": array 480x640x3 uint8}
+#  "wrist": 480x640x3 uint8 array}
 
-robot.send_action({"shoulder_pan.pos": 20, "gripper.pos": 100})  # posizioni obiettivo
-robot.sleep(1 / 30)                                               # avanza la simulazione
+robot.send_action({"shoulder_pan.pos": 20, "gripper.pos": 100})  # goal positions
+robot.sleep(1 / 30)                                               # advance the simulation
 ```
 
-- Giunti in gradi. Gripper da 0 (chiuso) a 100 (aperto).
-- Il tempo simulato avanza solo con `robot.sleep()`. Sul robot vero sarebbe `time.sleep()`.
-- `robot.score()` calcola il punteggio del task. Serve solo per valutare.
+- Joints are in degrees. The gripper goes from 0 (closed) to 100 (open).
+- Simulated time only advances with `robot.sleep()`. On the real robot this is `time.sleep()`.
+- `robot.score()` computes the task score. It is for evaluation only.
 
-**Regola:** la policy usa solo `get_observation()`, `send_action()` e `sleep()`, cioè gli stessi dati del
-robot vero. Leggere gli interni del simulatore (`robot._data`, le posizioni degli oggetti...) è barare.
+**Rule:** your bot may only use `get_observation()`, `send_action()` and `sleep()`, i.e. the same data as the
+real robot. Reading the simulator internals (`robot._data`, object positions, ...) is cheating.
 
-## I task
+## Tasks
 
-| nome | istruzione | punteggio |
+A task is a class in `tasks.py` with:
+
+- `instruction`: the prompt given to your bot
+- `time_limit`: seconds available
+- `build()`: the scene setup
+- `score()`: how the result is measured
+
+The scene is random: object positions depend on the `seed`. All teams are evaluated on the same seed.
+
+The example tasks:
+
+| name | instruction | score |
 | --- | --- | --- |
-| `cubes_in_bowl` | Metti tutti i cubi nella ciotola, il più velocemente possibile. | cubi nella ciotola |
-| `kapla_tower` | Costruisci la torre più alta che puoi con le tavolette. | altezza in metri |
-| `sort_blocks` | Metti in fila i blocchi numerati, in ordine crescente da sinistra a destra (visti dal robot). | frazione di coppie in ordine |
+| `cubes_in_bowl` | Put all the cubes in the bowl, as fast as possible. | cubes in the bowl |
+| `kapla_tower` | Build the tallest tower you can with the planks. | height in meters |
+| `sort_blocks` | Line up the numbered blocks in increasing order from left to right (as seen by the robot). | fraction of pairs in order |
 
-`python demo.py kapla_tower` per vederne uno. La disposizione degli oggetti dipende dal `seed`.
-Al torneo ci saranno anche task nuovi: puntate su un sistema che generalizzi.
+Run `python demo.py kapla_tower` to see one. The tournament will also have new tasks: aim for a bot that generalizes.
 
-## File
+## Files
 
-- `sim.py`: il robot simulato
-- `tasks.py`: i task (istruzione, scena, punteggio)
-- `demo.py`: esempio di ciclo osservazione → azione
-- `test.py`: test dell'ambiente
-- `so101/`: modello MJCF del braccio, da [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/main/robotstudio_so101) (Apache 2.0)
+- `sim.py`: the simulated robot
+- `tasks.py`: the tasks
+- `demo.py`: example of an observation → action loop
+- `test.py`: environment tests
+- `so101/`: MJCF model of the arm, from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/main/robotstudio_so101) (Apache 2.0)
 
-## Note
+## Notes
 
-- Con le dita rivolte in basso il polso non permette di salire oltre circa 7 cm dal tavolo.
-- Lo zero dei giunti e il campo visivo della camera sono da verificare sul robot reale.
+- Joint zeros and the wrist camera field of view still have to be checked against the real robot.
